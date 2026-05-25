@@ -579,13 +579,38 @@ a:hover { color: var(--orange-dark); }
   font-size: 0.85rem;
 }
 
-.about-image {
-  min-height: 320px;
+.about-phone {
+  margin-top: 1.75rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #000000;
+  line-height: 1.45;
+}
+
+.about-phone strong {
+  color: #000000;
+  font-weight: 800;
+}
+
+[data-theme="dark"] .about-phone,
+[data-theme="dark"] .about-phone strong {
+  color: #ffffff;
+}
+
+.about-image-wrap {
   border-radius: var(--radius);
-  background:
-    linear-gradient(135deg, rgba(255, 107, 0, 0.3), rgba(255, 193, 7, 0.3)),
-    url("https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b8?w=800&q=80") center/cover;
+  overflow: hidden;
   box-shadow: var(--shadow-lg);
+  border: 3px solid var(--orange-light);
+  min-height: 320px;
+}
+
+.about-image {
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  object-fit: cover;
+  display: block;
 }
 
 /* Contact */
@@ -927,7 +952,10 @@ a:hover { color: var(--orange-dark); }
     gap: 1.25rem 2rem;
   }
 
-  .about-image { min-height: 240px; }
+  .about-image,
+  .about-image-wrap { min-height: 240px; }
+
+  .about-phone { font-size: 1.15rem; }
 
   .modal-box {
     padding: 1.5rem;
