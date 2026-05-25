@@ -1,4 +1,4 @@
-/* VeloRent — tot codul într-un singur fișier, funcționează și fără server */
+
 (function () {
   "use strict";
 

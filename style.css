@@ -1,4 +1,4 @@
-/* VeloRent — orange / yellow / white / black palette */
+
 :root {
   --orange: #ff6b00;
   --orange-dark: #e55d00;
@@ -67,7 +67,7 @@ a:hover { color: var(--orange-dark); }
 
 .hidden { display: none !important; }
 
-/* Header */
+
 .site-header {
   position: fixed;
   top: 0;
@@ -181,7 +181,7 @@ a:hover { color: var(--orange-dark); }
 [data-theme="dark"] .db-warn { background: #3d3520; color: #ffcc80; }
 [data-theme="dark"] .db-off { background: #3d1f1f; color: #ef9a9a; }
 
-/* Buttons */
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -229,7 +229,7 @@ a:hover { color: var(--orange-dark); }
 .btn-sm { padding: 0.45rem 0.9rem; font-size: 0.8rem; }
 .btn-block { width: 100%; }
 
-/* Hero */
+
 .hero {
   position: relative;
   min-height: 85vh;
@@ -270,7 +270,7 @@ a:hover { color: var(--orange-dark); }
   margin-inline: auto;
 }
 
-/* Page nav under hero */
+
 .page-nav {
   display: flex;
   flex-wrap: wrap;
@@ -309,7 +309,7 @@ a:hover { color: var(--orange-dark); }
   transform: translateY(-2px);
 }
 
-/* Sections */
+
 .section {
   padding: 4.5rem 0;
 }
@@ -331,7 +331,7 @@ a:hover { color: var(--orange-dark); }
   margin-bottom: 2.5rem;
 }
 
-/* Reviews */
+
 .reviews { background: var(--card-bg); }
 
 .reviews-grid {
@@ -372,7 +372,7 @@ a:hover { color: var(--orange-dark); }
   color: var(--orange);
 }
 
-/* Cars */
+
 .cars { background: var(--bg); }
 
 .admin-toolbar {
@@ -539,7 +539,7 @@ a:hover { color: var(--orange-dark); }
   padding: 2rem;
 }
 
-/* About */
+
 .about-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -613,7 +613,7 @@ a:hover { color: var(--orange-dark); }
   display: block;
 }
 
-/* Contact */
+
 .contact { background: var(--card-bg); }
 
 .contact-form {
@@ -674,7 +674,7 @@ a:hover { color: var(--orange-dark); }
   gap: 0.5rem !important;
 }
 
-/* Social */
+
 .social {
   padding: 2rem 0 3rem;
   background: linear-gradient(180deg, var(--bg), var(--yellow-soft));
@@ -727,7 +727,7 @@ a:hover { color: var(--orange-dark); }
   filter: brightness(0) invert(1);
 }
 
-/* Footer */
+
 .site-footer {
   text-align: center;
   padding: 1.5rem;
@@ -736,7 +736,7 @@ a:hover { color: var(--orange-dark); }
   font-size: 0.85rem;
 }
 
-/* Modals */
+
 .modal {
   position: fixed;
   inset: 0;
@@ -842,7 +842,7 @@ a:hover { color: var(--orange-dark); }
   margin-top: 0.75rem;
 }
 
-/* Toast */
+
 .toast {
   position: fixed;
   bottom: 1.5rem;
@@ -866,9 +866,9 @@ a:hover { color: var(--orange-dark); }
   to { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
 
-/* ========== Responsive: phone, tablet, TV, touch ========== */
 
-/* Large screens / TV */
+
+
 @media (min-width: 1600px) {
   .container,
   .header-inner {
@@ -895,7 +895,7 @@ a:hover { color: var(--orange-dark); }
   .cars-grid { grid-template-columns: repeat(4, 1fr); }
 }
 
-/* Tablet landscape & small laptop */
+
 @media (max-width: 1024px) {
   :root { --header-h: 68px; }
 
@@ -916,7 +916,7 @@ a:hover { color: var(--orange-dark); }
   }
 }
 
-/* Tablet portrait */
+
 @media (max-width: 768px) {
   :root { --header-h: 64px; }
 
@@ -965,7 +965,7 @@ a:hover { color: var(--orange-dark); }
   .car-card img { height: 200px; }
 }
 
-/* Phone */
+
 @media (max-width: 480px) {
   .container,
   .header-inner {
@@ -1084,7 +1084,7 @@ a:hover { color: var(--orange-dark); }
   .auth-tabs { flex-direction: column; }
 }
 
-/* Very small phones */
+
 @media (max-width: 360px) {
   .header-actions {
     flex-wrap: wrap;
@@ -1101,7 +1101,7 @@ a:hover { color: var(--orange-dark); }
   }
 }
 
-/* Touch & reduced motion */
+
 @media (hover: none) and (pointer: coarse) {
   .car-card:hover,
   .review-card:hover,
@@ -1122,7 +1122,7 @@ a:hover { color: var(--orange-dark); }
   }
 }
 
-/* Landscape phone */
+
 @media (max-height: 500px) and (orientation: landscape) {
   .hero {
     min-height: 100vh;

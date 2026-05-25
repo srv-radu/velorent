@@ -1,9 +1,4 @@
--- ============================================================
--- VeloRent — Supabase database schema
--- Run this in: Supabase Dashboard → SQL Editor → New query
--- ============================================================
 
--- 1) Profiles (extends Supabase Auth users)
 CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   name TEXT NOT NULL DEFAULT '',
@@ -13,7 +8,6 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 2) Cars
 CREATE TABLE IF NOT EXISTS public.cars (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   category TEXT NOT NULL CHECK (category IN ('economy', 'popular', 'electric', 'premium')),
@@ -30,7 +24,6 @@ CREATE TABLE IF NOT EXISTS public.cars (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 3) Contact messages
 CREATE TABLE IF NOT EXISTS public.contact (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
@@ -39,7 +32,6 @@ CREATE TABLE IF NOT EXISTS public.contact (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Auto-create profile on signup
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -74,12 +66,10 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
--- Row Level Security
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.cars ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact ENABLE ROW LEVEL SECURITY;
 
--- Profiles: users read/update own row
 CREATE POLICY "profiles_select_own" ON public.profiles
   FOR SELECT USING (auth.uid() = id);
 
@@ -89,11 +79,9 @@ CREATE POLICY "profiles_update_own" ON public.profiles
 CREATE POLICY "profiles_insert_own" ON public.profiles
   FOR INSERT WITH CHECK (auth.uid() = id);
 
--- Cars: everyone can read
 CREATE POLICY "cars_select_all" ON public.cars
   FOR SELECT USING (true);
 
--- Cars: only admins insert/update/delete
 CREATE POLICY "cars_admin_insert" ON public.cars
   FOR INSERT WITH CHECK (
     EXISTS (
@@ -118,11 +106,9 @@ CREATE POLICY "cars_admin_delete" ON public.cars
     )
   );
 
--- Contact: anyone can submit (anon + authenticated)
 CREATE POLICY "contact_insert_all" ON public.contact
   FOR INSERT WITH CHECK (true);
 
--- Seed initial cars
 INSERT INTO public.cars (category, name, image_url, description, seats, transmission, motor_volume, bluetooth, ac, price, stock)
 VALUES
   ('economy', 'Dacia Logan', 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=600&q=80', 'Fiabilă și economică pentru oraș.', 5, 'manual', '1.0L', true, true, 550, 5),
