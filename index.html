@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ro" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>VeloRent — Închirieri Auto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Playfair+Display:ital,wght@1,700;1,800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header" id="header">
+    <div class="header-inner">
+      <a href="#main" class="logo" data-i18n="logo">VeloRent</a>
+      <div class="header-actions">
+        <div class="lang-switcher" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="ro" onclick="VeloRent.setLang('ro')">RO</button>
+          <button type="button" class="lang-btn" data-lang="en" onclick="VeloRent.setLang('en')">EN</button>
+          <button type="button" class="lang-btn" data-lang="ru" onclick="VeloRent.setLang('ru')">RU</button>
+        </div>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle theme" onclick="VeloRent.toggleTheme()">
+          <span class="theme-icon sun">☀</span>
+          <span class="theme-icon moon">☾</span>
+        </button>
+        <span class="db-status hidden" id="dbStatus" title="Stare bază de date" aria-live="polite"></span>
+        <button type="button" class="btn btn-outline btn-sm" id="loginBtn" data-i18n="login" onclick="VeloRent.openLogin()">Autentificare</button>
+        <button type="button" class="btn btn-primary btn-sm hidden" id="logoutBtn" data-i18n="logout">Deconectare</button>
+        <span class="user-greeting hidden" id="userGreeting"></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="main">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <h1 data-i18n="heroTitle">Condu visul tău</h1>
+        <p data-i18n="heroSubtitle">Mașini premium la prețuri accesibile în Moldova</p>
+      </div>
+    </section>
+
+    <nav class="page-nav" aria-label="Page sections">
+      <a href="#main" data-i18n="navMain">Acasă</a>
+      <a href="#reviews" data-i18n="navReviews">Recenzii</a>
+      <a href="#cars" data-i18n="navCars">Mașini</a>
+      <a href="#about" data-i18n="navAbout">Despre noi</a>
+      <a href="#contact" data-i18n="navContact">Contact</a>
+    </nav>
+
+    <section class="reviews section" id="reviews">
+      <div class="container">
+        <h2 class="section-title" data-i18n="reviewsTitle">Ce spun clienții noștri</h2>
+        <div class="reviews-grid">
+          <article class="review-card">
+            <div class="stars">★★★★★</div>
+            <p data-i18n="review1">Serviciu excelent! Mașina a fost curată și livrată la timp. Recomand VeloRent tuturor.</p>
+            <footer><strong>Maria Popescu</strong> — Chișinău</footer>
+          </article>
+          <article class="review-card">
+            <div class="stars">★★★★★</div>
+            <p data-i18n="review2">Am închiriat un Tesla electric — experiență fantastică. Preț corect și personal amabil.</p>
+            <footer><strong>Andrei Rusu</strong> — Bălți</footer>
+          </article>
+          <article class="review-card">
+            <div class="stars">★★★★☆</div>
+            <p data-i18n="review3">Flotă variată, proces simplu de rezervare. Voi reveni cu siguranță pentru următoarea călătorie.</p>
+            <footer><strong>Elena Cojocaru</strong> — Orhei</footer>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cars section" id="cars">
+      <div class="container">
+        <h2 class="section-title" data-i18n="carsTitle">Alege mașina potrivită</h2>
+        <p class="section-subtitle" data-i18n="carsSubtitle">Patru clase — de la economic la premium</p>
+
+        <div class="admin-toolbar hidden" id="adminToolbar">
+          <button type="button" class="btn btn-primary" id="addCarBtn" data-i18n="addCar">+ Adaugă mașină</button>
+        </div>
+
+        <div id="carsContainer">
+          <div class="category-block" data-category="economy">
+            <h3 class="category-title" data-i18n="catEconomy">Clasă economică</h3>
+            <div class="cars-grid" id="grid-economy">
+              <article class="car-card" data-car-id="1">
+                <img src="https://dacia.md/CountriesData/Moldova_MD/images/cars/2025/LoganLI1Ph2/ProductPlan/Overview/dacia-logan-li1-ph2-overview-002_ig_w600_h337.jpg" alt="Dacia Logan" />
+                <div class="car-card-body">
+                  <h4 class="car-name">Dacia Logan</h4>
+                  <p class="car-desc" data-i18n="descEconomy">Fiabilă și economică, ideală pentru oraș și drumuri zilnice.</p>
+                  <ul class="car-specs">
+                    <li>5 <span data-i18n="seatsLabel">locuri</span></li>
+                    <li><span data-i18n="manual">Manuală</span></li>
+                    <li>1.0L</li>
+                    <li>Bluetooth: <span data-i18n="yes">Da</span></li>
+                    <li>A/C: <span data-i18n="yes">Da</span></li>
+                  </ul>
+                  <div class="car-footer">
+                    <span class="car-price">550 <span data-i18n="perDay">MDL/zi</span></span>
+                    <span class="car-stock">5 <span data-i18n="left">rămase</span></span>
+                  </div>
+                  <div class="car-actions">
+                    <button type="button" class="btn btn-primary js-reserve" data-i18n="reserve">Rezervă</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+          <div class="category-block" data-category="popular">
+            <h3 class="category-title" data-i18n="catPopular">Clasă populară</h3>
+            <div class="cars-grid" id="grid-popular">
+              <article class="car-card" data-car-id="2">
+                <img src="https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fwww.parkers.co.uk%2Fvolkswagen%2Fgolf%2Freview%2F&opi=89978449" alt="VW Golf" />
+                <div class="car-card-body">
+                  <h4 class="car-name">Volkswagen Golf</h4>
+                  <p class="car-desc" data-i18n="descPopular">Compactă și confortabilă, perfectă pentru familie și călătorii.</p>
+                  <ul class="car-specs">
+                    <li>5 <span data-i18n="seatsLabel">locuri</span></li>
+                    <li><span data-i18n="automatic">Automată</span></li>
+                    <li>1.4L</li>
+                    <li>Bluetooth: <span data-i18n="yes">Da</span></li>
+                    <li>A/C: <span data-i18n="yes">Da</span></li>
+                  </ul>
+                  <div class="car-footer">
+                    <span class="car-price">750 <span data-i18n="perDay">MDL/zi</span></span>
+                    <span class="car-stock">3 <span data-i18n="left">rămase</span></span>
+                  </div>
+                  <div class="car-actions">
+                    <button type="button" class="btn btn-primary js-reserve" data-i18n="reserve">Rezervă</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+          <div class="category-block" data-category="electric">
+            <h3 class="category-title" data-i18n="catElectric">Clasă electrică</h3>
+            <div class="cars-grid" id="grid-electric">
+              <article class="car-card" data-car-id="3">
+                <img src="https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=600&q=80" alt="Tesla Model 3" />
+                <div class="car-card-body">
+                  <h4 class="car-name">Tesla Model 3</h4>
+                  <p class="car-desc" data-i18n="descElectric">Zero emisii, autonomie mare și tehnologie de ultimă generație.</p>
+                  <ul class="car-specs">
+                    <li>5 <span data-i18n="seatsLabel">locuri</span></li>
+                    <li><span data-i18n="automatic">Automată</span></li>
+                    <li>Electric</li>
+                    <li>Bluetooth: <span data-i18n="yes">Da</span></li>
+                    <li>A/C: <span data-i18n="yes">Da</span></li>
+                  </ul>
+                  <div class="car-footer">
+                    <span class="car-price">900 <span data-i18n="perDay">MDL/zi</span></span>
+                    <span class="car-stock">3 <span data-i18n="left">rămase</span></span>
+                  </div>
+                  <div class="car-actions">
+                    <button type="button" class="btn btn-primary js-reserve" data-i18n="reserve">Rezervă</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+          <div class="category-block" data-category="premium">
+            <h3 class="category-title" data-i18n="catPremium">Clasă premium</h3>
+            <div class="cars-grid" id="grid-premium">
+              <article class="car-card" data-car-id="4">
+                <img src="https://images.unsplash.com/photo-1555215695-3004980adade?w=600&q=80" alt="BMW Seria 5" />
+                <div class="car-card-body">
+                  <h4 class="car-name">BMW Seria 5</h4>
+                  <p class="car-desc" data-i18n="descPremium">Lux, performanță și confort premium pentru ocazii speciale.</p>
+                  <ul class="car-specs">
+                    <li>5 <span data-i18n="seatsLabel">locuri</span></li>
+                    <li><span data-i18n="automatic">Automată</span></li>
+                    <li>2.0L</li>
+                    <li>Bluetooth: <span data-i18n="yes">Da</span></li>
+                    <li>A/C: <span data-i18n="yes">Da</span></li>
+                  </ul>
+                  <div class="car-footer">
+                    <span class="car-price">1200 <span data-i18n="perDay">MDL/zi</span></span>
+                    <span class="car-stock">2 <span data-i18n="left">rămase</span></span>
+                  </div>
+                  <div class="car-actions">
+                    <button type="button" class="btn btn-primary js-reserve" data-i18n="reserve">Rezervă</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about section" id="about">
+      <div class="container about-grid">
+        <div class="about-text">
+          <h2 class="section-title" data-i18n="aboutTitle">Despre VeloRent</h2>
+          <p data-i18n="aboutP1">VeloRent este compania ta de încredere pentru închirieri auto în Republica Moldova. Oferim flote moderne, întreținute profesional și prețuri transparente.</p>
+          <p data-i18n="aboutP2">Fondată în 2020, am deservit peste 5.000 de clienți mulțumiți. Echipa noastră este disponibilă 24/7 pentru asistență rutieră și suport la rezervări.</p>
+          <ul class="about-stats">
+            <li><span>50+</span><small data-i18n="statCars">Mașini</small></li>
+            <li><span>24/7</span><small data-i18n="statSupport">Suport</small></li>
+            <li><span>100%</span><small data-i18n="statSatisfied">Satisfacție</small></li>
+          </ul>
+        </div>
+        <div class="about-image" role="img" aria-label="VeloRent office"></div>
+      </div>
+    </section>
+
+    <section class="contact section" id="contact">
+      <div class="container">
+        <h2 class="section-title" data-i18n="contactTitle">Contactează-ne</h2>
+        <p class="section-subtitle" data-i18n="contactSubtitle">Lasă un mesaj — te contactăm cât mai curând</p>
+        <form class="contact-form" id="contactForm">
+          <div class="form-row">
+            <label>
+              <span data-i18n="nameSurname">Nume și prenume</span>
+              <input type="text" name="name" required maxlength="120" />
+            </label>
+            <label>
+              <span data-i18n="email">Email</span>
+              <input type="email" name="email" required />
+            </label>
+          </div>
+          <label>
+            <span data-i18n="message">Mesajul tău</span>
+            <textarea name="message" rows="5" required maxlength="2000"></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary" data-i18n="sendMessage">Trimite mesajul</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="social section">
+      <div class="container social-inner">
+        <p data-i18n="followUs">Urmărește-ne pe rețelele sociale</p>
+        <div class="social-links">
+          <a href="https://instagram.com" target="_blank" rel="noopener" class="social-btn" aria-label="Instagram">
+            <img src="https://cdn.simpleicons.org/instagram/FF6B00" alt="" width="28" height="28" />
+          </a>
+          <a href="https://facebook.com" target="_blank" rel="noopener" class="social-btn" aria-label="Facebook">
+            <img src="https://cdn.simpleicons.org/facebook/FF6B00" alt="" width="28" height="28" />
+          </a>
+          <a href="https://tiktok.com" target="_blank" rel="noopener" class="social-btn" aria-label="TikTok">
+            <img src="https://cdn.simpleicons.org/tiktok/FF6B00" alt="" width="28" height="28" />
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year"></span> VeloRent. <span data-i18n="rights">Toate drepturile rezervate.</span></p>
+  </footer>
+
+  <!-- Auth modal -->
+  <div class="modal hidden" id="authModal" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box">
+      <button type="button" class="modal-close" data-close aria-label="Close">×</button>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-tab="login" data-i18n="login">Autentificare</button>
+        <button type="button" class="auth-tab" data-tab="register" data-i18n="register">Înregistrare</button>
+      </div>
+      <form id="loginForm" class="auth-form">
+        <label>
+          <span data-i18n="firstName">Prenume</span>
+          <input type="text" name="name" autocomplete="username" />
+        </label>
+        <label>
+          <span data-i18n="email">Email</span>
+          <input type="email" name="email" required autocomplete="email" />
+        </label>
+        <label>
+          <span data-i18n="password">Parolă</span>
+          <input type="password" name="password" required autocomplete="current-password" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="loginBtn">Intră în cont</button>
+      </form>
+      <form id="registerForm" class="auth-form hidden">
+        <label>
+          <span data-i18n="firstName">Prenume</span>
+          <input type="text" name="name" required maxlength="60" />
+        </label>
+        <label>
+          <span data-i18n="lastName">Nume</span>
+          <input type="text" name="surname" required maxlength="60" />
+        </label>
+        <label>
+          <span data-i18n="email">Email</span>
+          <input type="email" name="email" required autocomplete="email" />
+        </label>
+        <label>
+          <span data-i18n="password">Parolă</span>
+          <input type="password" name="password" required minlength="6" autocomplete="new-password" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="registerBtn">Creează cont</button>
+      </form>
+      <p class="form-error hidden" id="authError"></p>
+    </div>
+  </div>
+
+  <!-- Reserve modal -->
+  <div class="modal hidden" id="reserveModal" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box modal-sm">
+      <button type="button" class="modal-close" data-close aria-label="Close">×</button>
+      <h3 data-i18n="reserveTitle">Contactează-ne telefonic!</h3>
+      <p class="reserve-phone" data-i18n="reservePhone">077-787-777</p>
+      <p class="reserve-hint" data-i18n="reserveHint">Sună-ne pentru a finaliza rezervarea.</p>
+      <button type="button" class="btn btn-primary btn-block" data-close data-i18n="close">Închide</button>
+    </div>
+  </div>
+
+  <!-- Car form modal (admin) -->
+  <div class="modal hidden" id="carModal" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box">
+      <button type="button" class="modal-close" data-close aria-label="Close">×</button>
+      <h3 id="carModalTitle" data-i18n="addCar">Adaugă mașină</h3>
+      <form id="carForm">
+        <input type="hidden" name="id" />
+        <label>
+          <span data-i18n="category">Categorie</span>
+          <select name="category" required>
+            <option value="economy" data-i18n="catEconomy">Economic</option>
+            <option value="popular" data-i18n="catPopular">Popular</option>
+            <option value="electric" data-i18n="catElectric">Electric</option>
+            <option value="premium" data-i18n="catPremium">Premium</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="carName">Nume mașină</span>
+          <input type="text" name="name" required />
+        </label>
+        <label>
+          <span data-i18n="imageUrl">URL imagine</span>
+          <input type="url" name="image_url" required />
+        </label>
+        <label>
+          <span data-i18n="shortDesc">Descriere scurtă</span>
+          <input type="text" name="description" required maxlength="200" />
+        </label>
+        <div class="form-row">
+          <label>
+            <span data-i18n="seats">Locuri</span>
+            <input type="number" name="seats" min="2" max="9" required />
+          </label>
+          <label>
+            <span data-i18n="transmission">Transmisie</span>
+            <select name="transmission" required>
+              <option value="manual" data-i18n="manual">Manuală</option>
+              <option value="automatic" data-i18n="automatic">Automată</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          <span data-i18n="motorVolume">Volum motor</span>
+          <input type="text" name="motor_volume" required placeholder="1.6L" />
+        </label>
+        <div class="form-row">
+          <label class="checkbox-label">
+            <input type="checkbox" name="bluetooth" checked />
+            <span data-i18n="bluetooth">Bluetooth</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" name="ac" checked />
+            <span data-i18n="ac">A/C</span>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            <span data-i18n="price">Preț (MDL/zi)</span>
+            <input type="number" name="price" min="1" required />
+          </label>
+          <label>
+            <span data-i18n="stock">Stoc</span>
+            <input type="number" name="stock" min="0" required />
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="save">Salvează</button>
+      </form>
+      <p class="form-error hidden" id="carFormError"></p>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  /* Funcții imediate — funcționează chiar dacă app.js nu se încarcă */
+  (function () {
+    function toggleTheme() {
+      var c = document.documentElement.getAttribute("data-theme") || "light";
+      var n = c === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", n);
+      try { localStorage.setItem("velorent-theme", n); } catch (e) {}
+    }
+    function setLang(lang) {
+      if (window.VeloRent && window.VeloRent.setLang) window.VeloRent.setLang(lang);
+    }
+    function openLogin() {
+      var m = document.getElementById("authModal");
+      var err = document.getElementById("authError");
+      if (err) err.classList.add("hidden");
+      if (m) { m.classList.remove("hidden"); document.body.style.overflow = "hidden"; }
+    }
+    window.VeloRent = { toggleTheme: toggleTheme, setLang: setLang, openLogin: openLogin };
+  })();
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
