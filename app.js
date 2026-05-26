@@ -15,7 +15,119 @@
   let currentProfile = null;
   let currentLang = "ro";
   let carsCache = [];
+  const MAX_CARS = 10;
   const CATEGORIES = ["economy", "popular", "electric", "premium"];
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  const DEFAULT_CARS = [
+    {
+      category: "economy",
+      name: "Dacia Logan",
+      image_url: "https://dacia.md/CountriesData/Moldova_MD/images/cars/2025/LoganLI1Ph2/ProductPlan/Overview/dacia-logan-li1-ph2-overview-002_ig_w600_h337.jpg",
+      description: "Fiabilă și economică, ideală pentru oraș și drumuri zilnice.",
+      seats: 5,
+      transmission: "manual",
+      motor_volume: "1.0L",
+      bluetooth: true,
+      ac: true,
+      price: 550,
+      stock: 5,
+    },
+    {
+      category: "popular",
+      name: "VW Golf",
+      image_url: "https://images.unsplash.com/photo-1542362565-b07e5c7a41d4?w=600&q=80",
+      description: "Compactă și confortabilă, perfectă pentru familie și călătorii.",
+      seats: 5,
+      transmission: "automatic",
+      motor_volume: "1.4L",
+      bluetooth: true,
+      ac: true,
+      price: 750,
+      stock: 3,
+    },
+    {
+      category: "electric",
+      name: "Tesla Model 3",
+      image_url: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=600&q=80",
+      description: "Zero emisii, autonomie mare și tehnologie de ultimă generație.",
+      seats: 5,
+      transmission: "automatic",
+      motor_volume: "Electric",
+      bluetooth: true,
+      ac: true,
+      price: 900,
+      stock: 3,
+    },
+    {
+      category: "premium",
+      name: "BMW Seria 5",
+      image_url: "https://images.unsplash.com/photo-1555215695-3004980adade?w=600&q=80",
+      description: "Lux, performanță și confort premium pentru ocazii speciale.",
+      seats: 5,
+      transmission: "automatic",
+      motor_volume: "2.0L",
+      bluetooth: true,
+      ac: true,
+      price: 1200,
+      stock: 2,
+    },
+  ];
+
+  function isValidCarUuid(id) {
+    return !!(id && UUID_RE.test(String(id)));
+  }
+
+  function getCarUuidInput(form) {
+    if (!form) return null;
+    return form.querySelector('input[name="car_uuid"]');
+  }
+
+  function getCarIdFromForm(form) {
+    var el = getCarUuidInput(form);
+    if (!el) return null;
+    var raw = (el.value || "").trim();
+    return isValidCarUuid(raw) ? raw : null;
+  }
+
+  function setCarFormUuid(form, uuid) {
+    var el = getCarUuidInput(form);
+    if (el) el.value = isValidCarUuid(uuid) ? uuid : "";
+  }
+
+  function setCarFormMode(form, mode) {
+    if (form) form.setAttribute("data-mode", mode === "edit" ? "edit" : "add");
+  }
+
+  function carFormField(form, name) {
+    if (!form) return null;
+    return form.querySelector('[name="' + name + '"]');
+  }
+
+  function sanitizeCardDomIds() {
+    document.querySelectorAll(".car-card").forEach(function (card) {
+      var raw = card.getAttribute("data-car-id");
+      if (raw && !isValidCarUuid(raw)) {
+        card.removeAttribute("data-car-id");
+      }
+    });
+    document.querySelectorAll(".js-edit, .js-delete").forEach(function (btn) {
+      var raw = btn.getAttribute("data-car-id");
+      if (raw && !isValidCarUuid(raw)) {
+        btn.setAttribute("data-car-id", "");
+      }
+    });
+  }
+
+  function clearAllCarGrids(message) {
+    CATEGORIES.forEach(function (cat) {
+      var grid = document.getElementById("grid-" + cat);
+      if (!grid) return;
+      grid.innerHTML = message
+        ? '<p class="cars-loading">' + message + "</p>"
+        : "";
+    });
+  }
 
   const T = {
     ro: {
@@ -27,6 +139,8 @@
       review2: "Am închiriat un Tesla electric — experiență fantastică. Preț corect și personal amabil.",
       review3: "Flotă variată, proces simplu de rezervare. Voi reveni cu siguranță pentru următoarea călătorie.",
       carsTitle: "Alege mașina potrivită", carsSubtitle: "Patru clase — de la economic la premium",
+      carsLoading: "Se încarcă mașinile...", carsEmpty: "Nicio mașină în această clasă.",
+      carsSynced: "Flota implicită a fost sincronizată cu baza de date.",
       aboutTitle: "Despre VeloRent",
       aboutP1: "VeloRent este compania ta de încredere pentru închirieri auto în Republica Moldova.",
       aboutP2: "Fondată în 2020, am deservit peste 5.000 de clienți. Suport 24/7.",
@@ -56,6 +170,10 @@
       carName: "Nume mașină", category: "Categorie", imageUrl: "URL imagine", shortDesc: "Descriere",
       seats: "Locuri", transmission: "Transmisie", motorVolume: "Volum motor", bluetooth: "Bluetooth", ac: "A/C",
       price: "Preț", stock: "Stoc", carSaved: "Mașină salvată.", carDeleted: "Mașină ștearsă.",
+      carMaxReached: "Limită atinsă: maxim 10 mașini în baza de date.",
+      carNotInDb: "Această mașină nu e în baza de date. Folosește „Adaugă mașină”.",
+      carsDbCount: "Mașini în DB",
+      apiRowLimitWarn: "Supabase returnează prea puține rânduri. Setări → API → Max Rows = 1000.",
     },
     en: {
       logo: "VeloRent", login: "Log in", logout: "Log out", register: "Sign up",
@@ -66,6 +184,8 @@
       review2: "Rented a Tesla — fantastic experience. Fair price and friendly staff.",
       review3: "Varied fleet, simple booking. I will return for my next trip.",
       carsTitle: "Choose the right car", carsSubtitle: "Four classes — economy to premium",
+      carsLoading: "Loading cars...", carsEmpty: "No cars in this class.",
+      carsSynced: "Default fleet synced to the database.",
       aboutTitle: "About VeloRent",
       aboutP1: "VeloRent is your trusted car rental company in Moldova.",
       aboutP2: "Since 2020, over 5,000 happy customers. 24/7 support.",
@@ -95,6 +215,10 @@
       carName: "Car name", category: "Category", imageUrl: "Image URL", shortDesc: "Description",
       seats: "Seats", transmission: "Transmission", motorVolume: "Engine", bluetooth: "Bluetooth", ac: "A/C",
       price: "Price", stock: "Stock", carSaved: "Car saved.", carDeleted: "Car deleted.",
+      carMaxReached: "Limit reached: max 10 cars in the database.",
+      carNotInDb: "This car is not in the database. Use “Add car”.",
+      carsDbCount: "Cars in DB",
+      apiRowLimitWarn: "Supabase returns too few rows. Settings → API → Max Rows = 1000.",
     },
     ru: {
       logo: "VeloRent", login: "Вход", logout: "Выход", register: "Регистрация",
@@ -105,6 +229,8 @@
       review2: "Арендовал Tesla — фантастика. Честная цена, вежливый персонал.",
       review3: "Разнообразный парк, простое бронирование. Вернусь снова.",
       carsTitle: "Выберите автомобиль", carsSubtitle: "Четыре класса — от эконом до премиум",
+      carsLoading: "Загрузка автомобилей...", carsEmpty: "Нет авто в этом классе.",
+      carsSynced: "Стандартный парк синхронизирован с базой.",
       aboutTitle: "О VeloRent",
       aboutP1: "VeloRent — надёжная аренда авто в Молдове.",
       aboutP2: "С 2020 года — более 5000 клиентов. Поддержка 24/7.",
@@ -134,6 +260,10 @@
       carName: "Название", category: "Категория", imageUrl: "URL фото", shortDesc: "Описание",
       seats: "Мест", transmission: "Коробка", motorVolume: "Двигатель", bluetooth: "Bluetooth", ac: "A/C",
       price: "Цена", stock: "Наличие", carSaved: "Сохранено.", carDeleted: "Удалено.",
+      carMaxReached: "Лимит: максимум 10 автомобилей в базе.",
+      carNotInDb: "Этого авто нет в базе. Используйте «Добавить авто».",
+      carsDbCount: "Авто в БД",
+      apiRowLimitWarn: "Supabase возвращает мало строк. Settings → API → Max Rows = 1000.",
     },
   };
 
@@ -200,31 +330,52 @@
   }
 
   function ensureAdminButtons(actionsEl, carId) {
+    var safeId = isValidCarUuid(carId) ? carId : "";
     var wrap = actionsEl.querySelector(".admin-car-btns");
     if (!wrap) {
       wrap = document.createElement("div");
       wrap.className = "admin-car-btns";
       wrap.innerHTML =
-        '<button type="button" class="btn btn-outline js-edit" data-car-id="' + carId + '">' + tr("edit") + "</button>" +
-        '<button type="button" class="btn btn-danger js-delete" data-car-id="' + carId + '">' + tr("delete") + "</button>";
+        '<button type="button" class="btn btn-outline js-edit" data-car-id="' + safeId + '">' + tr("edit") + "</button>" +
+        '<button type="button" class="btn btn-danger js-delete" data-car-id="' + safeId + '">' + tr("delete") + "</button>";
       actionsEl.appendChild(wrap);
     } else {
       wrap.querySelector(".js-edit").textContent = tr("edit");
       wrap.querySelector(".js-delete").textContent = tr("delete");
+      wrap.querySelector(".js-edit").setAttribute("data-car-id", safeId);
+      wrap.querySelector(".js-delete").setAttribute("data-car-id", safeId);
     }
     return wrap;
+  }
+
+  function updateCarCountUI() {
+    var el = $("carDbCount");
+    if (!el) return;
+    if (!isAdmin() || !supabase) {
+      el.classList.add("hidden");
+      return;
+    }
+    el.classList.remove("hidden");
+    var n = carsCache.length;
+    el.textContent = tr("carsDbCount") + ": " + n + " / " + MAX_CARS;
   }
 
   function updateCarActions() {
     var admin = isAdmin();
     var toolbar = $("adminToolbar");
     if (toolbar) toolbar.classList.toggle("hidden", !admin);
+    updateCarCountUI();
 
+    sanitizeCardDomIds();
     document.querySelectorAll(".car-card").forEach(function (card) {
       var actions = card.querySelector(".car-actions");
       if (!actions) return;
       var reserve = actions.querySelector(".js-reserve");
       var carId = card.getAttribute("data-car-id") || "";
+      if (!isValidCarUuid(carId)) carId = "";
+      if (card.getAttribute("data-static") === "true" && !carId) {
+        return;
+      }
       var adminBtns = ensureAdminButtons(actions, carId);
 
       if (admin) {
@@ -367,12 +518,17 @@
       }
       return upsertProfileToDb(user, currentProfile);
     }).then(function (up) {
-      if (up && up.error) console.warn("Profile upsert:", up.error.message);
+      if (up && up.error) {
+        console.warn("Profile upsert:", up.error.message);
+      }
       if (!opts.silent) {
         closeModal("authModal");
         showToast(extraToast || tr("greeting") + "!");
       }
       updateAuthUI();
+      if (isAdmin() && supabase) {
+        bootstrapCars().catch(function (e) { console.warn(e); });
+      }
     });
   }
 
@@ -382,7 +538,49 @@
 
   function getAdminPasswordFromConfig() {
     var em = getAdminEmail();
-    return window.ADMIN_PASSWORDS && window.ADMIN_PASSWORDS[em] ? window.ADMIN_PASSWORDS[em] : null;
+    if (window.ADMIN_PASSWORDS && window.ADMIN_PASSWORDS[em]) return window.ADMIN_PASSWORDS[em];
+    try {
+      var stored = sessionStorage.getItem("velorent-admin-pw-" + em);
+      if (stored) return stored;
+    } catch (e) {}
+    return null;
+  }
+
+  function storeAdminPassword(email, password) {
+    try {
+      sessionStorage.setItem("velorent-admin-pw-" + email.toLowerCase(), password);
+    } catch (e) {}
+  }
+
+  function ensureAdminProfile() {
+    if (!supabase || !currentUser || !hasSupabaseSession()) {
+      return Promise.reject(new Error(tr("dbSaveFail")));
+    }
+    var em = getAdminEmail();
+    var row = {
+      id: currentUser.id,
+      name: (currentProfile && currentProfile.name) || "Admin",
+      surname: (currentProfile && currentProfile.surname) || "",
+      email: em,
+      role: "admin",
+    };
+    return supabase
+      .from("profiles")
+      .upsert(row, { onConflict: "id" })
+      .select()
+      .single()
+      .then(function (res) {
+        if (res.error) throw res.error;
+        currentProfile = res.data || row;
+        return true;
+      });
+  }
+
+  function prepareAdminForDbSave() {
+    return ensureSupabaseAuthBeforeSave().then(function (ok) {
+      if (!ok) throw new Error(tr("dbSaveFail"));
+      return ensureAdminProfile();
+    });
   }
 
   function syncAdminToSupabase(email, password, profile, opts) {
@@ -458,18 +656,25 @@
     var em = getAdminEmail();
     var pw = getAdminPasswordFromConfig();
     if (!em || !pw) return Promise.resolve();
-    return syncAdminToSupabase(em, pw, currentProfile, { silent: true }).catch(function () {});
+    return syncAdminToSupabase(em, pw, currentProfile, { silent: true })
+      .then(function () { updateDbStatus(); })
+      .catch(function (err) {
+        console.warn("Auto sync:", err && err.message);
+      });
   }
 
   function upsertProfileToDb(user, profile) {
-    if (!supabase || !user || !user.id) return Promise.resolve();
+    if (!supabase || !user || !user.id) return Promise.resolve({ error: null });
+    var em = (profile.email || user.email || "").toLowerCase();
+    var role = profile.role || "user";
+    if (window.ADMIN_EMAILS.indexOf(em) >= 0) role = "admin";
     return supabase.from("profiles").upsert({
       id: user.id,
       name: profile.name || "",
       surname: profile.surname || "",
-      email: (profile.email || user.email || "").toLowerCase(),
-      role: profile.role || "user",
-    });
+      email: em,
+      role: role,
+    }, { onConflict: "id" });
   }
 
   function trySupabaseSignIn(email, password) {
@@ -519,6 +724,7 @@
       authError.classList.add("hidden");
       if (supabase && local.role === "admin") {
         currentProfile = local;
+        storeAdminPassword(em, password);
         provisionSupabaseAccount(em, password, local).catch(function (err) {
           showLoginError((err && err.message) || tr("dbSaveFail"));
         });
@@ -535,6 +741,7 @@
     trySupabaseSignIn(em, password).then(function (res) {
       if (res.data && res.data.user) {
         authError.classList.add("hidden");
+        if (window.ADMIN_EMAILS.indexOf(em) >= 0) storeAdminPassword(em, password);
         return finishSupabaseSession(res.data.user);
       }
 
@@ -543,6 +750,7 @@
         authError.classList.add("hidden");
         if (local.role === "admin") {
           currentProfile = local;
+          storeAdminPassword(em, password);
           return provisionSupabaseAccount(em, password, local).catch(function (err) {
             showLoginError((err && err.message) || tr("dbSaveFail"));
           });
@@ -553,6 +761,7 @@
 
       if (window.ADMIN_PASSWORDS[em] === password) {
         authError.classList.add("hidden");
+        storeAdminPassword(em, password);
         return provisionSupabaseAccount(em, password, {
           email: em, name: "Admin", surname: "", role: "admin",
         });
@@ -680,8 +889,9 @@
     var priceNum = priceEl ? parseInt(priceEl.textContent, 10) : 0;
     var stockNum = stockEl ? parseInt(stockEl.textContent, 10) : 0;
     var block = card.closest(".category-block");
+    var rawId = card.getAttribute("data-car-id");
     return {
-      id: card.getAttribute("data-car-id"),
+      id: isValidCarUuid(rawId) ? rawId : null,
       category: block ? block.getAttribute("data-category") : "economy",
       name: card.querySelector(".car-name") ? card.querySelector(".car-name").textContent : "",
       image_url: card.querySelector("img") ? card.querySelector("img").src : "",
@@ -694,32 +904,49 @@
     };
   }
 
+  function fillCarForm(form, d, forEdit) {
+    setCarFormUuid(form, forEdit && isValidCarUuid(d.id) ? d.id : "");
+    setCarFormMode(form, forEdit ? "edit" : "add");
+    carFormField(form, "category").value = d.category;
+    carFormField(form, "name").value = d.name;
+    carFormField(form, "image_url").value = d.image_url;
+    carFormField(form, "description").value = d.description;
+    carFormField(form, "seats").value = d.seats;
+    carFormField(form, "transmission").value = d.transmission;
+    carFormField(form, "motor_volume").value = d.motor_volume || "";
+    carFormField(form, "price").value = d.price;
+    carFormField(form, "stock").value = d.stock;
+    var bt = carFormField(form, "bluetooth");
+    var acEl = carFormField(form, "ac");
+    if (bt) bt.checked = d.bluetooth !== false;
+    if (acEl) acEl.checked = d.ac !== false;
+  }
+
+  function resetCarFormForAdd(form) {
+    if (!form) return;
+    form.reset();
+    setCarFormUuid(form, "");
+    setCarFormMode(form, "add");
+    var errEl = $("carFormError");
+    if (errEl) errEl.classList.add("hidden");
+  }
+
   function openCarModal(carId) {
     var form = $("carForm");
     if (!form) return;
-    form.reset();
-    $("carFormError").classList.add("hidden");
-    $("carModalTitle").textContent = carId ? tr("edit") : tr("addCar");
+    resetCarFormForAdd(form);
 
-    if (carId) {
+    if (carId && isValidCarUuid(carId)) {
       var d = carsCache.find(function (c) { return c.id === carId; });
       if (!d) {
-        var card = document.querySelector('.car-card[data-car-id="' + carId + '"]');
-        if (card) d = getCardData(card);
+        showToast(tr("carNotInDb"), "error");
+        return;
       }
-      if (!d) return;
-      form.elements.namedItem("id").value = d.id;
-      form.elements.namedItem("category").value = d.category;
-      form.elements.namedItem("name").value = d.name;
-      form.elements.namedItem("image_url").value = d.image_url;
-      form.elements.namedItem("description").value = d.description;
-      form.elements.namedItem("seats").value = d.seats;
-      form.elements.namedItem("transmission").value = d.transmission;
-      form.elements.namedItem("motor_volume").value = d.motor_volume;
-      form.elements.namedItem("price").value = d.price;
-      form.elements.namedItem("stock").value = d.stock;
-      if (form.elements.namedItem("bluetooth")) form.elements.namedItem("bluetooth").checked = d.bluetooth !== false;
-      if (form.elements.namedItem("ac")) form.elements.namedItem("ac").checked = d.ac !== false;
+      $("carModalTitle").textContent = tr("edit");
+      setCarFormMode(form, "edit");
+      fillCarForm(form, d, true);
+    } else {
+      $("carModalTitle").textContent = tr("addCar");
     }
     openModal("carModal");
   }
@@ -729,7 +956,7 @@
     var bt = d.bluetooth !== false ? tr("yes") : tr("no");
     var acv = d.ac !== false ? tr("yes") : tr("no");
     return (
-      '<article class="car-card" data-car-id="' + d.id + '">' +
+      '<article class="car-card" data-car-id="' + (isValidCarUuid(d.id) ? d.id : "") + '">' +
       '<img src="' + d.image_url + '" alt="' + d.name + '" />' +
       '<div class="car-card-body">' +
       '<h4 class="car-name">' + d.name + "</h4>" +
@@ -744,23 +971,82 @@
     );
   }
 
+  function fetchCarCount() {
+    return supabase
+      .from("cars")
+      .select("id", { count: "exact", head: true })
+      .then(function (res) {
+        if (res.error) throw res.error;
+        return res.count || 0;
+      });
+  }
+
+  function resolveSaveMode(form, requestedId) {
+    var mode = form && form.getAttribute("data-mode") === "edit";
+    var carId = isValidCarUuid(requestedId) ? requestedId : null;
+    if (!mode || !carId) {
+      return { isUpdate: false, carId: null };
+    }
+    return { isUpdate: true, carId: carId };
+  }
+
+  function saveCarToDb(payload, id, form) {
+    var errEl = $("carFormError");
+    var safePayload = Object.assign({}, payload);
+    delete safePayload.id;
+    delete safePayload.car_uuid;
+    var mode = resolveSaveMode(form, id);
+    var carId = mode.carId;
+    var isUpdate = mode.isUpdate;
+
+    function doSave() {
+      var req = isUpdate
+        ? supabase.from("cars").update(safePayload).eq("id", carId).select().single()
+        : supabase.from("cars").insert(safePayload).select().single();
+      return req;
+    }
+
+    var chain = isUpdate
+      ? Promise.resolve()
+      : fetchCarCount().then(function (count) {
+          if (count >= MAX_CARS) throw new Error(tr("carMaxReached"));
+        });
+
+    return chain.then(doSave).then(function (res) {
+      if (res.error) {
+        if (errEl) {
+          errEl.textContent = res.error.message;
+          errEl.classList.remove("hidden");
+        }
+        throw res.error;
+      }
+      if (errEl) errEl.classList.add("hidden");
+      var form = $("carForm");
+      if (form) resetCarFormForAdd(form);
+      closeModal("carModal");
+      showToast(tr("carSaved"));
+      return loadCarsFromDb();
+    });
+  }
+
   function onCarFormSubmit(e) {
     e.preventDefault();
     if (!isAdmin()) return;
     var form = e.target;
-    var id = form.elements.namedItem("id").value;
+    var mode = resolveSaveMode(form, getCarIdFromForm(form));
+    var id = mode.carId;
     var payload = {
-      category: form.elements.namedItem("category").value,
-      name: form.elements.namedItem("name").value.trim(),
-      image_url: form.elements.namedItem("image_url").value.trim(),
-      description: form.elements.namedItem("description").value.trim(),
-      seats: parseInt(form.elements.namedItem("seats").value, 10),
-      transmission: form.elements.namedItem("transmission").value,
-      motor_volume: form.elements.namedItem("motor_volume").value.trim(),
-      bluetooth: form.elements.namedItem("bluetooth") ? form.elements.namedItem("bluetooth").checked : true,
-      ac: form.elements.namedItem("ac") ? form.elements.namedItem("ac").checked : true,
-      price: parseInt(form.elements.namedItem("price").value, 10),
-      stock: parseInt(form.elements.namedItem("stock").value, 10),
+      category: carFormField(form, "category").value,
+      name: carFormField(form, "name").value.trim(),
+      image_url: carFormField(form, "image_url").value.trim(),
+      description: carFormField(form, "description").value.trim(),
+      seats: parseInt(carFormField(form, "seats").value, 10),
+      transmission: carFormField(form, "transmission").value,
+      motor_volume: carFormField(form, "motor_volume").value.trim(),
+      bluetooth: carFormField(form, "bluetooth") ? carFormField(form, "bluetooth").checked : true,
+      ac: carFormField(form, "ac") ? carFormField(form, "ac").checked : true,
+      price: parseInt(carFormField(form, "price").value, 10),
+      stock: parseInt(carFormField(form, "stock").value, 10),
     };
 
     if (!supabase) {
@@ -768,35 +1054,25 @@
       return;
     }
 
-    function saveCarToDb() {
-      var errEl = $("carFormError");
-      var req;
-      if (id) {
-        req = supabase.from("cars").update(payload).eq("id", id).select().single();
-      } else {
-        req = supabase.from("cars").insert(payload).select().single();
-      }
+    var saveBtn = form.querySelector('button[type="submit"]');
+    if (saveBtn) saveBtn.disabled = true;
 
-      req.then(function (res) {
-        if (res.error) {
-          if (errEl) {
-            errEl.textContent = res.error.message;
-            errEl.classList.remove("hidden");
-          }
-          showToast(res.error.message, "error");
-          return;
+    prepareAdminForDbSave()
+      .then(function () {
+        return saveCarToDb(payload, id, form);
+      })
+      .catch(function (err) {
+        var msg = (err && err.message) || tr("dbSaveFail");
+        showToast(msg, "error");
+        var errEl = $("carFormError");
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.classList.remove("hidden");
         }
-        if (errEl) errEl.classList.add("hidden");
-        closeModal("carModal");
-        showToast(tr("carSaved"));
-        loadCarsFromDb();
+      })
+      .finally(function () {
+        if (saveBtn) saveBtn.disabled = false;
       });
-    }
-
-    ensureSupabaseAuthBeforeSave().then(function (ok) {
-      if (!ok) return;
-      saveCarToDb();
-    });
   }
 
   function bindEvents() {
@@ -863,7 +1139,12 @@
       var editBtn = ev.target.closest(".js-edit");
       if (editBtn && isAdmin()) {
         ev.preventDefault();
-        openCarModal(editBtn.getAttribute("data-car-id"));
+        var eid = editBtn.getAttribute("data-car-id") || "";
+        if (!isValidCarUuid(eid)) {
+          showToast(tr("carNotInDb"), "error");
+          return;
+        }
+        openCarModal(eid);
         return;
       }
 
@@ -872,18 +1153,19 @@
         ev.preventDefault();
         var cid = delBtn.getAttribute("data-car-id");
         if (!confirm(tr("delete") + "?")) return;
-        if (supabase && cid && cid.length > 10) {
-          ensureSupabaseAuthBeforeSave().then(function (ok) {
-            if (!ok) return;
-            supabase.from("cars").delete().eq("id", cid).then(function (res) {
-              if (res.error) {
-                showToast(res.error.message, "error");
-                return;
-              }
+        if (supabase && isValidCarUuid(cid)) {
+          prepareAdminForDbSave()
+            .then(function () {
+              return supabase.from("cars").delete().eq("id", cid);
+            })
+            .then(function (res) {
+              if (res.error) throw res.error;
               showToast(tr("carDeleted"));
-              loadCarsFromDb();
+              return loadCarsFromDb();
+            })
+            .catch(function (err) {
+              showToast((err && err.message) || tr("dbSaveFail"), "error");
             });
-          });
         } else {
           var card = document.querySelector('.car-card[data-car-id="' + cid + '"]');
           if (card) card.remove();
@@ -957,28 +1239,84 @@
   }
 
   function renderAllCars(cars) {
+    if (!supabase) return;
+    sanitizeCardDomIds();
     CATEGORIES.forEach(function (cat) {
       var grid = document.getElementById("grid-" + cat);
       if (!grid) return;
       var list = cars.filter(function (c) { return c.category === cat; });
-      if (!list.length) return;
-      grid.innerHTML = list.map(buildCarCardHtml).join("");
+      grid.innerHTML = list.length
+        ? list.map(buildCarCardHtml).join("")
+        : '<p class="cars-empty">' + tr("carsEmpty") + "</p>";
     });
     updateCarActions();
   }
 
+  function syncDefaultCarsToDb() {
+    if (!supabase || !isAdmin()) return Promise.resolve(false);
+    return fetchCarCount().then(function (count) {
+      if (count >= MAX_CARS) return false;
+      return supabase
+        .from("cars")
+        .select("name")
+        .then(function (res) {
+          if (res.error) throw res.error;
+          var existing = (res.data || []).map(function (c) {
+            return (c.name || "").toLowerCase();
+          });
+          var missing = DEFAULT_CARS.filter(function (d) {
+            return existing.indexOf(d.name.toLowerCase()) < 0;
+          });
+          if (!missing.length) return false;
+          if (count + missing.length > MAX_CARS) {
+            missing = missing.slice(0, MAX_CARS - count);
+          }
+          return prepareAdminForDbSave().then(function () {
+            return supabase.from("cars").insert(missing).select();
+          });
+        })
+        .then(function (insertRes) {
+          if (insertRes && insertRes.data && insertRes.data.length) {
+            showToast(tr("carsSynced"));
+            return true;
+          }
+          return false;
+        });
+    }).catch(function (err) {
+      console.warn("syncDefaultCars:", err && err.message);
+      return false;
+    });
+  }
+
   function loadCarsFromDb() {
     if (!supabase) return Promise.resolve();
-    return supabase.from("cars").select("*").order("category").then(function (res) {
-      if (res.error) {
-        console.error(res.error);
-        showToast(res.error.message, "error");
-        return;
-      }
-      if (res.data && res.data.length) {
-        carsCache = res.data;
+    return supabase
+      .from("cars")
+      .select("*", { count: "exact" })
+      .order("created_at", { ascending: true })
+      .limit(MAX_CARS)
+      .then(function (res) {
+        if (res.error) {
+          console.error(res.error);
+          showToast(res.error.message, "error");
+          return;
+        }
+        carsCache = res.data || [];
+        if (typeof res.count === "number" && res.count > carsCache.length) {
+          showToast(tr("apiRowLimitWarn"), "error");
+        }
         renderAllCars(carsCache);
-      }
+        updateCarCountUI();
+      });
+  }
+
+  function bootstrapCars() {
+    clearAllCarGrids(tr("carsLoading"));
+    return loadCarsFromDb().then(function () {
+      if (!isAdmin()) return;
+      return syncDefaultCarsToDb().then(function (synced) {
+        if (synced) return loadCarsFromDb();
+      });
     });
   }
 
@@ -996,26 +1334,34 @@
       if (lg && T[lg]) currentLang = lg;
     } catch (e) {}
 
+    clearAllCarGrids(tr("carsLoading"));
     applyLang();
     bindEvents();
 
     var hasDb = initSupabase();
     if (hasDb) {
-      initAuth().then(function () {
-        if (!currentUser || !hasSupabaseSession()) restoreSession();
-        return tryAutoSyncAdmin();
-      }).then(function () {
-        updateAuthUI();
-        updateDbStatus();
-        return loadCarsFromDb();
-      }).catch(function (err) {
-        console.error(err);
-        restoreSession();
-        tryAutoSyncAdmin().finally(function () {
+      initAuth()
+        .then(function () {
+          if (!currentUser || !hasSupabaseSession()) restoreSession();
+          return tryAutoSyncAdmin();
+        })
+        .then(function () {
           updateAuthUI();
           updateDbStatus();
+          return bootstrapCars();
+        })
+        .catch(function (err) {
+          console.error(err);
+          restoreSession();
+          return tryAutoSyncAdmin()
+            .finally(function () {
+              updateAuthUI();
+              updateDbStatus();
+            })
+            .then(function () {
+              return bootstrapCars();
+            });
         });
-      });
     } else {
       restoreSession();
       updateAuthUI();

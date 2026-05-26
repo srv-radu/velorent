@@ -82,29 +82,65 @@ CREATE POLICY "profiles_insert_own" ON public.profiles
 CREATE POLICY "cars_select_all" ON public.cars
   FOR SELECT USING (true);
 
+CREATE OR REPLACE FUNCTION public.is_velorent_admin()
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RETURN false;
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.profiles
+    WHERE id = auth.uid() AND role = 'admin'
+  ) THEN
+    RETURN true;
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM auth.users
+    WHERE id = auth.uid()
+    AND lower(email) IN ('admin1@gmail.com', 'admin2@gmail.com')
+  ) THEN
+    RETURN true;
+  END IF;
+  RETURN false;
+END;
+$$;
+
 CREATE POLICY "cars_admin_insert" ON public.cars
-  FOR INSERT WITH CHECK (
-    EXISTS (
-      SELECT 1 FROM public.profiles
-      WHERE id = auth.uid() AND role = 'admin'
-    )
-  );
+  FOR INSERT WITH CHECK (public.is_velorent_admin());
 
 CREATE POLICY "cars_admin_update" ON public.cars
-  FOR UPDATE USING (
-    EXISTS (
-      SELECT 1 FROM public.profiles
-      WHERE id = auth.uid() AND role = 'admin'
-    )
-  );
+  FOR UPDATE USING (public.is_velorent_admin());
 
 CREATE POLICY "cars_admin_delete" ON public.cars
-  FOR DELETE USING (
-    EXISTS (
-      SELECT 1 FROM public.profiles
-      WHERE id = auth.uid() AND role = 'admin'
-    )
-  );
+  FOR DELETE USING (public.is_velorent_admin());
+
+GRANT EXECUTE ON FUNCTION public.is_velorent_admin() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.is_velorent_admin() TO anon;
+
+CREATE OR REPLACE FUNCTION public.check_cars_max_limit()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  car_count INT;
+BEGIN
+  SELECT COUNT(*)::INT INTO car_count FROM public.cars;
+  IF car_count >= 10 THEN
+    RAISE EXCEPTION 'Maximum 10 cars allowed in VeloRent fleet';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS cars_max_limit_insert ON public.cars;
+CREATE TRIGGER cars_max_limit_insert
+  BEFORE INSERT ON public.cars
+  FOR EACH ROW
+  EXECUTE FUNCTION public.check_cars_max_limit();
 
 CREATE POLICY "contact_insert_all" ON public.contact
   FOR INSERT WITH CHECK (true);

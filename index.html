@@ -77,6 +77,7 @@
         <p class="section-subtitle" data-i18n="carsSubtitle">Patru clase — de la economic la premium</p>
 
         <div class="admin-toolbar hidden" id="adminToolbar">
+          <span class="car-db-count hidden" id="carDbCount" aria-live="polite"></span>
           <button type="button" class="btn btn-primary" id="addCarBtn" data-i18n="addCar">+ Adaugă mașină</button>
         </div>
 
@@ -84,106 +85,20 @@
           <div class="category-block" data-category="economy">
             <h3 class="category-title" data-i18n="catEconomy">Clasă economică</h3>
             <div class="cars-grid" id="grid-economy">
-              <article class="car-card" data-car-id="1">
-                <img src="https://dacia.md/CountriesData/Moldova_MD/images/cars/2025/LoganLI1Ph2/ProductPlan/Overview/dacia-logan-li1-ph2-overview-002_ig_w600_h337.jpg" alt="Dacia Logan" />
-                <div class="car-card-body">
-                  <h4 class="car-name">Dacia Logan</h4>
-                  <p class="car-desc" data-i18n="descEconomy">Fiabilă și economică, ideală pentru oraș și drumuri zilnice.</p>
-                  <ul class="car-specs">
-                    <li>5 <span data-i18n="seatsLabel">locuri</span></li>
-                    <li><span data-i18n="manual">Manuală</span></li>
-                    <li>1.0L</li>
-                    <li>Bluetooth: <span data-i18n="yes">Da</span></li>
-                    <li>A/C: <span data-i18n="yes">Da</span></li>
-                  </ul>
-                  <div class="car-footer">
-                    <span class="car-price">550 <span data-i18n="perDay">MDL/zi</span></span>
-                    <span class="car-stock">5 <span data-i18n="left">rămase</span></span>
-                  </div>
-                  <div class="car-actions">
-                    <button type="button" class="btn btn-primary js-reserve" data-i18n="reserve">Rezervă</button>
-                  </div>
-                </div>
-              </article>
+              <p class="cars-loading" data-i18n="carsLoading">Se încarcă mașinile...</p>
             </div>
           </div>
           <div class="category-block" data-category="popular">
             <h3 class="category-title" data-i18n="catPopular">Clasă populară</h3>
-            <div class="cars-grid" id="grid-popular">
-              <article class="car-card" data-car-id="2">
-                <img src="https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fwww.parkers.co.uk%2Fvolkswagen%2Fgolf%2Freview%2F&opi=89978449" alt="VW Golf" />
-                <div class="car-card-body">
-                  <h4 class="car-name">Volkswagen Golf</h4>
-                  <p class="car-desc" data-i18n="descPopular">Compactă și confortabilă, perfectă pentru familie și călătorii.</p>
-                  <ul class="car-specs">
-                    <li>5 <span data-i18n="seatsLabel">locuri</span></li>
-                    <li><span data-i18n="automatic">Automată</span></li>
-                    <li>1.4L</li>
-                    <li>Bluetooth: <span data-i18n="yes">Da</span></li>
-                    <li>A/C: <span data-i18n="yes">Da</span></li>
-                  </ul>
-                  <div class="car-footer">
-                    <span class="car-price">750 <span data-i18n="perDay">MDL/zi</span></span>
-                    <span class="car-stock">3 <span data-i18n="left">rămase</span></span>
-                  </div>
-                  <div class="car-actions">
-                    <button type="button" class="btn btn-primary js-reserve" data-i18n="reserve">Rezervă</button>
-                  </div>
-                </div>
-              </article>
-            </div>
+            <div class="cars-grid" id="grid-popular"></div>
           </div>
           <div class="category-block" data-category="electric">
             <h3 class="category-title" data-i18n="catElectric">Clasă electrică</h3>
-            <div class="cars-grid" id="grid-electric">
-              <article class="car-card" data-car-id="3">
-                <img src="https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=600&q=80" alt="Tesla Model 3" />
-                <div class="car-card-body">
-                  <h4 class="car-name">Tesla Model 3</h4>
-                  <p class="car-desc" data-i18n="descElectric">Zero emisii, autonomie mare și tehnologie de ultimă generație.</p>
-                  <ul class="car-specs">
-                    <li>5 <span data-i18n="seatsLabel">locuri</span></li>
-                    <li><span data-i18n="automatic">Automată</span></li>
-                    <li>Electric</li>
-                    <li>Bluetooth: <span data-i18n="yes">Da</span></li>
-                    <li>A/C: <span data-i18n="yes">Da</span></li>
-                  </ul>
-                  <div class="car-footer">
-                    <span class="car-price">900 <span data-i18n="perDay">MDL/zi</span></span>
-                    <span class="car-stock">3 <span data-i18n="left">rămase</span></span>
-                  </div>
-                  <div class="car-actions">
-                    <button type="button" class="btn btn-primary js-reserve" data-i18n="reserve">Rezervă</button>
-                  </div>
-                </div>
-              </article>
-            </div>
+            <div class="cars-grid" id="grid-electric"></div>
           </div>
           <div class="category-block" data-category="premium">
             <h3 class="category-title" data-i18n="catPremium">Clasă premium</h3>
-            <div class="cars-grid" id="grid-premium">
-              <article class="car-card" data-car-id="4">
-                <img src="https://images.unsplash.com/photo-1555215695-3004980adade?w=600&q=80" alt="BMW Seria 5" />
-                <div class="car-card-body">
-                  <h4 class="car-name">BMW Seria 5</h4>
-                  <p class="car-desc" data-i18n="descPremium">Lux, performanță și confort premium pentru ocazii speciale.</p>
-                  <ul class="car-specs">
-                    <li>5 <span data-i18n="seatsLabel">locuri</span></li>
-                    <li><span data-i18n="automatic">Automată</span></li>
-                    <li>2.0L</li>
-                    <li>Bluetooth: <span data-i18n="yes">Da</span></li>
-                    <li>A/C: <span data-i18n="yes">Da</span></li>
-                  </ul>
-                  <div class="car-footer">
-                    <span class="car-price">1200 <span data-i18n="perDay">MDL/zi</span></span>
-                    <span class="car-stock">2 <span data-i18n="left">rămase</span></span>
-                  </div>
-                  <div class="car-actions">
-                    <button type="button" class="btn btn-primary js-reserve" data-i18n="reserve">Rezervă</button>
-                  </div>
-                </div>
-              </article>
-            </div>
+            <div class="cars-grid" id="grid-premium"></div>
           </div>
         </div>
       </div>
@@ -330,7 +245,7 @@
       <button type="button" class="modal-close" data-close aria-label="Close">×</button>
       <h3 id="carModalTitle" data-i18n="addCar">Adaugă mașină</h3>
       <form id="carForm">
-        <input type="hidden" name="id" />
+        <input type="hidden" name="car_uuid" id="carFormUuid" value="" autocomplete="off" />
         <label>
           <span data-i18n="category">Categorie</span>
           <select name="category" required>
@@ -420,6 +335,6 @@
     window.VeloRent = { toggleTheme: toggleTheme, setLang: setLang, openLogin: openLogin };
   })();
   </script>
-  <script src="app.js"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
